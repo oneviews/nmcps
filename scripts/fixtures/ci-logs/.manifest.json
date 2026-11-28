@@ -16,8 +16,8 @@
 		"source": "CI run 45734309550 步骤 \"Mininet API source guard\"（job: lint / typecheck / governance）产物 check-logs-quality/lab-api.log 尾部（2026-11-26 回填）"
 	},
 	"lab-bff": {
-		"sha256": "b7d357a1d85a883e5495052d8b14b1d87f0fdce98924c94292a6ee42880134b9",
-		"source": "本地 `pnpm check:lab-bff` 真实输出尾部（2026-11-29 首份样本）"
+		"sha256": "efe09c78abe66a2bc70bedf07147d7d37013a4cdd3b54351b1f40926e7b25b7e",
+		"source": "CI run 46185693888 步骤 \"Lab BFF channel checks\"（job: BFF contract / page UI）产物 check-logs-runtime/check-lab-bff.log 尾部（2026-11-28 回填）"
 	},
 	"lab-terminal": {
 		"sha256": "aadf3a54c2b46a01a7cf7d25122982dbbcbbcdd4b1883c13878716bd42d64955",
