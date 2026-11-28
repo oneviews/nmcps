@@ -1,13 +1,13 @@
 # key: snmp
-# source: CI run 45734309550 步骤 "SNMP agent self-check"（job: lint / typecheck / governance）产物 check-logs-quality/snmp.log 尾部（2026-11-26 回填）
+# source: CI run 46190117715 步骤 "SNMP agent self-check"（job: lint / typecheck / governance）产物 check-logs-quality/snmp.log 尾部（2026-11-28 回填）
 # 更新方式：node scripts/check-ci-summary.mjs --from-ci [run-id]
-✅ 回环 UDP：错社区被静默丢弃（不回错误响应）
-✅ 真实子进程：--profile / --port 生效（sysName == 台账 id、日志报同一端口） — port=54041 attempts=1 sysName=b'h1'
-✅ 真实子进程：--community 覆盖默认值（public 被丢、s3cret 应答） — public=无响应 s3cret=应答
-✅ 真实子进程：SIGTERM 后退出码 0（信号处理器优雅收尾，不是被 kill） — exit=0
-✅ 真实子进程：退出后端口释放 — port=54041 可重新绑定
-✅ 未设 LAB_SNMP_ENABLED 时 start_for_net() 是 no-op — enabled=False running=False
-✅ 启用后空网仍无 agent，状态读数是三态字段齐全的纯数据 — port=161 community=public
-✅ lifespan 退出钩子可重复调用（stop_on_shutdown 幂等）
-✅ agent 子进程的 PYTHONPATH 指向服务根（可 import mininet_gui_backend） — SERVICE_ROOT=/home/runner/work/nmcps/nmcps/services/mininet-api
-结果：28 通过 / 0 失败
+✅ 重复开通 → CredentialExists（409 snmp_credentials_exist） — error=CredentialExists
+✅ 轮换：版本 +1、密文换新、rotated_at 落盘 — version=2
+✅ 弱串（默认串 / 太短 / 带空白）回 400 snmp_community_weak，可读强串放行 — errors=WeakCommunity,WeakCommunity,WeakCommunity
+✅ apply_credentials() 全量重启，新串出现在 agent 命令行 --community 上 — applied=True argc=14
+✅ 显式轮换的串同样进命令行，且旧串不再出现 — version=3
+✅ 吊销：文件消失、状态回落部署默认串 — exists=False source=deployment
+✅ 未开通时轮换 / 吊销 → CredentialMissing（404 snmp_credentials_missing） — errors=snmp_credentials_missing,snmp_credentials_missing
+✅ 凭据文件损坏：状态里看得见 credential_error，采集回落部署默认串（不静默） — error=snmp_credentials_unwritable community=deploy-community-1
+✅ 凭据目录默认落在服务根的 .data/snmp 下（不放仓库根 / tmp） — SERVICE_ROOT=/home/runner/work/nmcps/nmcps/services/mininet-api
+结果：41 通过 / 0 失败

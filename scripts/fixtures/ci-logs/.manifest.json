@@ -1,42 +1,42 @@
 {
 	"bff": {
-		"sha256": "450dbb1e58228505c1bcfff68d6f2928894f02f84ee758724fe0c08529532e37",
-		"source": "CI run 45734309550 步骤 \"Gateway contract checks\"（job: BFF contract / page UI）产物 check-logs-runtime/check-bff.log 尾部（2026-11-26 回填）"
+		"sha256": "4d7b624176e066639bb880f4389b0d847d8cf9a9aab67ac0a9fb06935b5dc522",
+		"source": "CI run 46190117715 步骤 \"Gateway contract checks\"（job: BFF contract / page UI）产物 check-logs-runtime/check-bff.log 尾部（2026-11-28 回填）"
 	},
 	"governance": {
-		"sha256": "e6edc216812d6c20a5ac9e67919e2a36c1218ca28ab684922065e6b24d975ee0",
-		"source": "CI run 45734309550 步骤 \"Governance guard\"（job: lint / typecheck / governance）产物 check-logs-quality/governance.log 尾部（2026-11-26 回填）"
+		"sha256": "de6581afcc6b91f2721e0fd5c54dccba7704531d35eee4bd8ebdb951df49a5e0",
+		"source": "CI run 46190117715 步骤 \"Governance guard\"（job: lint / typecheck / governance）产物 check-logs-quality/governance.log 尾部（2026-11-28 回填）"
 	},
 	"i18n": {
-		"sha256": "075634d7db97bd1b3be05feb1bcfd22a37cfd68e5f686494dbf8d4722bc6c59b",
-		"source": "CI run 45734309550 步骤 \"Text (i18n) guard\"（job: lint / typecheck / governance）产物 check-logs-quality/i18n.log 尾部（2026-11-26 回填）"
+		"sha256": "c11d266b66ec3e3235b89db03647434ac43f7ec2b2d20088f79c4716e88ad8a1",
+		"source": "CI run 46190117715 步骤 \"Text (i18n) guard\"（job: lint / typecheck / governance）产物 check-logs-quality/i18n.log 尾部（2026-11-28 回填）"
 	},
 	"lab-api": {
-		"sha256": "3b718fc202680b3305ad9e1cc5c558f321cfc0f8448341d6c7c683b08430e125",
-		"source": "CI run 45734309550 步骤 \"Mininet API source guard\"（job: lint / typecheck / governance）产物 check-logs-quality/lab-api.log 尾部（2026-11-26 回填）"
+		"sha256": "63f761624ce3074b009c0ef65c3573d4b45f58e48c435293c9dbae05b52b67d5",
+		"source": "CI run 46190117715 步骤 \"Mininet API source guard\"（job: lint / typecheck / governance）产物 check-logs-quality/lab-api.log 尾部（2026-11-28 回填）"
 	},
 	"lab-bff": {
-		"sha256": "efe09c78abe66a2bc70bedf07147d7d37013a4cdd3b54351b1f40926e7b25b7e",
-		"source": "CI run 46185693888 步骤 \"Lab BFF channel checks\"（job: BFF contract / page UI）产物 check-logs-runtime/check-lab-bff.log 尾部（2026-11-28 回填）"
+		"sha256": "db59bc2d9784689f8a5446c7b93a154eead16a27405b48683515851e70c737c8",
+		"source": "CI run 46190117715 步骤 \"Lab BFF channel checks\"（job: BFF contract / page UI）产物 check-logs-runtime/check-lab-bff.log 尾部（2026-11-28 回填）"
 	},
 	"lab-terminal": {
-		"sha256": "aadf3a54c2b46a01a7cf7d25122982dbbcbbcdd4b1883c13878716bd42d64955",
-		"source": "CI run 45734309550 步骤 \"Lab terminal PTY checks\"（job: BFF contract / page UI）产物 check-logs-runtime/lab-terminal.log 尾部（2026-11-26 回填）"
+		"sha256": "7d7e0d9e6c8a170fa56ca42e7fecd0b80dbcfdd5b981e04f93a0464a32a3fc66",
+		"source": "CI run 46190117715 步骤 \"Lab terminal PTY checks\"（job: BFF contract / page UI）产物 check-logs-runtime/lab-terminal.log 尾部（2026-11-28 回填）"
 	},
 	"lint": {
-		"sha256": "16ca6fa8dd81402f5e366216df3e5bec2dd559b827a72312ee8e2499dcade9ac",
-		"source": "CI run 45734309550 步骤 \"Lint\"（job: lint / typecheck / governance）产物 check-logs-quality/lint.log 尾部（2026-11-26 回填）"
+		"sha256": "3ab5818b614ed330a9368d75cb9ee169d008bc35841aefb3628eadc125cffd52",
+		"source": "CI run 46190117715 步骤 \"Lint\"（job: lint / typecheck / governance）产物 check-logs-quality/lint.log 尾部（2026-11-28 回填）"
 	},
 	"snmp": {
-		"sha256": "aa5eb5356a01c02dabf94b1d1ac94822cd27f422b68fad749ec561684a8f5aed",
-		"source": "CI run 45734309550 步骤 \"SNMP agent self-check\"（job: lint / typecheck / governance）产物 check-logs-quality/snmp.log 尾部（2026-11-26 回填）"
+		"sha256": "3adcf159e8e3c7c0fbe9a422feb6bd57c24292b259e51be87df786b85dbe2f2b",
+		"source": "CI run 46190117715 步骤 \"SNMP agent self-check\"（job: lint / typecheck / governance）产物 check-logs-quality/snmp.log 尾部（2026-11-28 回填）"
 	},
 	"typecheck": {
-		"sha256": "4516b103e855d89a3f259e42ef37954a7d9e88791d6d1361d87aa20a48cca100",
-		"source": "CI run 45734309550 步骤 \"Typecheck\"（job: lint / typecheck / governance）产物 check-logs-quality/typecheck.log 尾部（2026-11-26 回填）"
+		"sha256": "b338259ef57d6c319ed36e1bad6ec6c4ffededdcb004b1197b99791842ef53ea",
+		"source": "CI run 46190117715 步骤 \"Typecheck\"（job: lint / typecheck / governance）产物 check-logs-quality/typecheck.log 尾部（2026-11-28 回填）"
 	},
 	"ui": {
-		"sha256": "42460d9ee713c4ac6a56e707c4f8446d39e0cae596ae929b38d7c91f9319762b",
-		"source": "CI run 45734309550 步骤 \"Page UI checks\"（job: BFF contract / page UI）产物 check-logs-runtime/check-ui.log 尾部（2026-11-26 回填）"
+		"sha256": "a1b7552fae6363b01d2570e58ec6ba9cbc1c46ddf43472deff0b3cf72e802e3d",
+		"source": "CI run 46190117715 步骤 \"Page UI checks\"（job: BFF contract / page UI）产物 check-logs-runtime/check-ui.log 尾部（2026-11-28 回填）"
 	}
 }

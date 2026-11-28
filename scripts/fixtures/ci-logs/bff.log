@@ -1,9 +1,9 @@
 # key: bff
-# source: CI run 45734309550 步骤 "Gateway contract checks"（job: BFF contract / page UI）产物 check-logs-runtime/check-bff.log 尾部（2026-11-26 回填）
+# source: CI run 46190117715 步骤 "Gateway contract checks"（job: BFF contract / page UI）产物 check-logs-runtime/check-bff.log 尾部（2026-11-28 回填）
 # 更新方式：node scripts/check-ci-summary.mjs --from-ci [run-id]
 ✅ 挂载策略成功 200 code 0（AttachPolicy 是 POST 动作路由） — 200 0
 ✅ 摘除不存在的策略仍 200（DetachPolicy 幂等） — 200 0
-✅ iam/subject-roles 放行（关系行含 subject_id / role_id，按角色反查由页面做） — total=6
+✅ iam/subject-roles 放行（关系行含 subject_id / role_id，按角色反查由页面做） — total=7 expect=7
 ✅ AssignRole 成功 200 code 0（body 三字段 subject_type / subject_id / role_id） — 200 0
 ✅ RevokeRole 撤销不存在的绑定仍 200（幂等） — 200 0
 ✅ 旧代策略域资源（role / permission / abac / access）→ 404 bff_resource_not_allowed — 404/bff_resource_not_allowed 404/bff_resource_not_allowed 404/bff_resource_not_allowed 404/bff_resource_not_allowed
