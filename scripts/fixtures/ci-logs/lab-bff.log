@@ -1,0 +1,11 @@
+# key: lab-bff
+# source: 本地 `pnpm check:lab-bff` 真实输出尾部（2026-11-29 首份样本）
+# 更新方式：node scripts/check-ci-summary.mjs --from-ci [run-id]
+✅ ⑰ 开通前读 /snmp/state：community 直通部署默认串（community_source=deployment） — 200 community=public source=deployment
+✅ ⑰ lab:snmp 开通 → 200，出站 POST /api/mininet/snmp/onboard 且回一次性社区串 — 200 community=community-1 hits=1
+✅ ⑰ 开通后读 /snmp/state：community=null 且正文不含刚回的一次性社区串 — 200 community=null hits=1 leaked=false
+✅ ⑰ 重复开通 → 409 原样透传（上游 snmp_credentials_exist 不被折成 500） — 409 snmp credentials already exist
+✅ ⑰ 轮换 → 200 且社区串变了、版本 +1 — 200 version=2
+✅ ⑰ 吊销 → 200 revoked=true，出站 DELETE /api/mininet/snmp/credentials（无请求体） — 200 DELETE /api/mininet/snmp/credentials body=
+✅ ⑰ 吊销后再轮换 → 404 原样透传（snmp_credentials_missing，不伪装成 400 / 500） — 404 snmp credentials missing
+173/173 项通过

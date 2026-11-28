@@ -68,8 +68,8 @@
 // 重采样（两条路，都不需要手抄日志）：
 //   `--write-fixtures`   本地重跑 lint / typecheck / i18n / governance / lab-terminal / lab-api / snmp 七步，把真实输出尾部写回
 //                        样本并封存清单；某步 exit≠0 就跳过该 key（失败输出绝不当样本）。
-//   `--from-ci [run-id]` 从该次运行的产物（ci.yml 里 `tee` 落盘的那份）回填，覆盖全部九个 key，
-//                        包含本地跑不了的 bff / ui；步骤名与 job 名取自这次的 `gh run view`。
+//   `--from-ci [run-id]` 从该次运行的产物（ci.yml 里 `tee` 落盘的那份）回填，覆盖全部十个 key，
+//                        包含本地跑不了的 bff / ui / lab-bff（都要 `.output` 构建产物）；步骤名与 job 名取自这次的 `gh run view`。
 // 两条路都会在写回后立刻把正则回放一遍，措辞漂移当场就报；任一不过退出码 1。
 // `--seal --reason "…"` 是应急入口（只重封清单、不碰样本）：它能给任意字节盖章，所以正常流程里
 // 不该用它；真用了必须给 --reason，否则直接拒绝（盘上清单原样保留，⑯ 继续红）。理由是给人看的：
@@ -154,6 +154,13 @@ const CI_ARTIFACTS = [
 		keep: /结果：|自测|项通过/
 	},
 	{ key: "bff", artifact: "check-logs-runtime", file: "check-bff.log", step: "Gateway contract checks", tail: 8 },
+	{
+		key: "lab-bff",
+		artifact: "check-logs-runtime",
+		file: "check-lab-bff.log",
+		step: "Lab BFF channel checks",
+		tail: 8
+	},
 	{ key: "ui", artifact: "check-logs-runtime", file: "check-ui.log", step: "Page UI checks", tail: 8 },
 	{
 		key: "lab-terminal",
@@ -208,7 +215,7 @@ function manifestDiff(before, after) {
 	return out;
 }
 
-/** 盘上八份样本的清单快照（还没落盘） */
+/** 盘上全部样本的清单快照（还没落盘） */
 function snapshotManifest() {
 	const rows = {};
 	for (const key of fixtureKeysOnDisk())
@@ -232,7 +239,7 @@ function seal(rows = snapshotManifest()) {
 // `--seal --reason "…"`：只重封清单、不跑任何命令 —— 应急入口，样本正常不该由人来写。
 // 没给理由就拒绝封存（盘上清单保持原样、⑯ 继续红），给了就把理由整理成现成的 commit message。
 if (process.argv.includes("--seal")) {
-	console.log("⚠️  --seal 是应急入口：正常重采请用 --write-fixtures（本地七步）或 --from-ci [run-id]（全部九份）。");
+	console.log("⚠️  --seal 是应急入口：正常重采请用 --write-fixtures（本地七步）或 --from-ci [run-id]（全部十份）。");
 	console.log("    它能给任何字节盖章，也就能把篡改合法化，所以这次封存必须留下理由（--reason），");
 	console.log(`    理由是写给人看的：它被排成 commit message 草稿，不进清单结构（清单仍只有 ${fixtureKeysOnDisk().length} 条 key）。`);
 	const argv = process.argv.slice(2);

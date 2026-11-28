@@ -19,12 +19,13 @@
 #   governance  → `结果：N 通过 / 0 失败 / 0 告警`（check:doc-system 的小结；N 随文档增减变化，不写死）
 #   bff         → `107/107 项通过`
 #   ui          → `305/305 项通过`
+#   lab-bff     → `N/N 项通过`（`/api/mininet/**` 全量通道：白名单 / 台账归属 / 会话通道 / 导出）
 #   lab-terminal → `6/6 项通过（真实 bash + PTY）`
 #   lab-api     → `源码守卫 4/4 组通过`（`--source-only`，无 Mininet 依赖）
 #   snmp        → `结果：41 通过 / 0 失败`（`check:snmp` 的小结；条数随用例增减变化，不写死）
 set -eu
 
-KEYS='lint typecheck i18n governance bff ui lab-terminal lab-api snmp'
+KEYS='lint typecheck i18n governance bff ui lab-bff lab-terminal lab-api snmp'
 
 # 表本体：case 分支即数据，新增步骤 = 加一个 key + 在 ci.yml 加一个调用点
 lookup() {
@@ -45,6 +46,12 @@ lookup() {
 			printf '%s\n' '[0-9]+/[0-9]+ 项通过'
 			;;
 		ui)
+			printf '%s\n' '[0-9]+/[0-9]+ 项通过'
+			;;
+		lab-bff)
+			# Lab BFF 通道（`/api/mininet/**`）：与 bff / ui 同形的小结行。条数不写死
+			# （加用例不该改表），但必须是「全通过」的形状 —— 脚本被改成只吐计数、
+			# 或某个 section 静默跳过（`--expect` 抽不到结论）都在这里显形。
 			printf '%s\n' '[0-9]+/[0-9]+ 项通过'
 			;;
 		lab-terminal)

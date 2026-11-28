@@ -15,6 +15,10 @@
 		"sha256": "3b718fc202680b3305ad9e1cc5c558f321cfc0f8448341d6c7c683b08430e125",
 		"source": "CI run 45734309550 步骤 \"Mininet API source guard\"（job: lint / typecheck / governance）产物 check-logs-quality/lab-api.log 尾部（2026-11-26 回填）"
 	},
+	"lab-bff": {
+		"sha256": "b7d357a1d85a883e5495052d8b14b1d87f0fdce98924c94292a6ee42880134b9",
+		"source": "本地 `pnpm check:lab-bff` 真实输出尾部（2026-11-29 首份样本）"
+	},
 	"lab-terminal": {
 		"sha256": "aadf3a54c2b46a01a7cf7d25122982dbbcbbcdd4b1883c13878716bd42d64955",
 		"source": "CI run 45734309550 步骤 \"Lab terminal PTY checks\"（job: BFF contract / page UI）产物 check-logs-runtime/lab-terminal.log 尾部（2026-11-26 回填）"
