@@ -1,5 +1,5 @@
 # key: lab-api
-# source: CI run 46190117715 步骤 "Mininet API source guard"（job: lint / typecheck / governance）产物 check-logs-quality/lab-api.log 尾部（2026-11-28 回填）
+# source: CI run 46269687087 步骤 "Mininet API source guard"（job: lint / typecheck / governance）产物 check-logs-quality/lab-api.log 尾部（2026-11-29 回填）
 # 更新方式：node scripts/check-ci-summary.mjs --from-ci [run-id]
 ✅ 加 / 删链路时交换机端口与 failMode 跟着走（NMCPS-ADR-0024）
 ✅ 停网 / 全量重建都先等 pingall / iperf 收尾（NMCPS-ADR-0026 D3）

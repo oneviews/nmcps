@@ -1,5 +1,5 @@
 # key: snmp
-# source: CI run 46190117715 步骤 "SNMP agent self-check"（job: lint / typecheck / governance）产物 check-logs-quality/snmp.log 尾部（2026-11-28 回填）
+# source: CI run 46269687087 步骤 "SNMP agent self-check"（job: lint / typecheck / governance）产物 check-logs-quality/snmp.log 尾部（2026-11-29 回填）
 # 更新方式：node scripts/check-ci-summary.mjs --from-ci [run-id]
 ✅ 重复开通 → CredentialExists（409 snmp_credentials_exist） — error=CredentialExists
 ✅ 轮换：版本 +1、密文换新、rotated_at 落盘 — version=2

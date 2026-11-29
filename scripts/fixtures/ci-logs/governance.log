@@ -1,5 +1,5 @@
 # key: governance
-# source: CI run 46190117715 步骤 "Governance guard"（job: lint / typecheck / governance）产物 check-logs-quality/governance.log 尾部（2026-11-28 回填）
+# source: CI run 46269687087 步骤 "Governance guard"（job: lint / typecheck / governance）产物 check-logs-quality/governance.log 尾部（2026-11-29 回填）
 # 更新方式：node scripts/check-ci-summary.mjs --from-ci [run-id]
 结果：1316 通过 / 0 失败 / 0 告警
 文档体系自测 4/4 通过

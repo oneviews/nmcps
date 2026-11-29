@@ -1,6 +1,6 @@
 # key: simulation
-# source: 本地 `LAB_SKIP_STARTUP_CLEANUP=1 python3 scripts/check-simulation-api.py` 真实输出尾部（2026-11-29 重采）
-# 更新方式：node scripts/check-ci-summary.mjs --write-fixtures
+# source: CI run 46269687087 步骤 "Simulation session checks"（job: Simulation API checks）产物 check-logs-simulation/simulation.log 尾部（2026-11-29 回填）
+# 更新方式：node scripts/check-ci-summary.mjs --from-ci [run-id]
 ✅ PATCH 节点位置 → 200 {node, applied:true}（layout 档恒生效） — 200 applied=True node={'id': 'h1', 'type': 'host', 'name': 'h1', 'x': 120.0, 'y': 80.0, 'attributes': {}}
 ✅ 停网 PATCH 节点属性 → applied:false（deferred 档排队，台账已写） — 200 applied=False
 ✅ PATCH 不可变字段（type）→ 400 engine_invalid_request（不做静默忽略） — 400 engine_invalid_request: 'type' is immutable; rebuild the node instead

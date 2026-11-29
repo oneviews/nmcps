@@ -1,5 +1,5 @@
 # key: ui
-# source: CI run 46190117715 步骤 "Page UI checks"（job: BFF contract / page UI）产物 check-logs-runtime/check-ui.log 尾部（2026-11-28 回填）
+# source: CI run 46269687087 步骤 "Page UI checks"（job: BFF contract / page UI）产物 check-logs-runtime/check-ui.log 尾部（2026-11-29 回填）
 # 更新方式：node scripts/check-ci-summary.mjs --from-ci [run-id]
 ✅ 11.9 只读会话（实验台操作员）：右栏只剩 日志 / 监控 / 网络，Webshell 与连通都不出现 — tabs=["日志","监控","网络"] 连通字样=false
 ✅ 11.9 只有 lab:operate 的会话（租户管理员）：连通出现且探测 / 测速可用，Webshell 与抓包读数都不出现 — tabs=["日志","监控","网络","连通"] 运行态=true 探测=true 测速=true 抓包=false

@@ -1,6 +1,6 @@
 # key: engines
-# source: 本地 `pnpm check:engines` 真实输出尾部（2026-11-29 重采）
-# 更新方式：node scripts/check-ci-summary.mjs --write-fixtures
+# source: CI run 46269687087 步骤 "Engines self-check"（job: lint / typecheck / governance）产物 check-logs-quality/engines.log 尾部（2026-11-29 回填）
+# 更新方式：node scripts/check-ci-summary.mjs --from-ci [run-id]
 ✅ 引擎层文件齐全（base / registry / dryrun / wired / wireless + sessions / auth） — 8 个
 ✅ `import mininet` 只在 engines/ 与冻结的 legacy 名单里 — 新增=无 已迁走但名单未更新=无
 ✅ wireless.py 顶层不 import mn_wifi（只用 find_spec 探测） — 顶层 import 会让无无线依赖的机器起不来后端

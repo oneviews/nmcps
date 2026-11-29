@@ -1,5 +1,5 @@
 # key: lab-terminal
-# source: CI run 46190117715 步骤 "Lab terminal PTY checks"（job: BFF contract / page UI）产物 check-logs-runtime/lab-terminal.log 尾部（2026-11-28 回填）
+# source: CI run 46269687087 步骤 "Lab terminal PTY checks"（job: BFF contract / page UI）产物 check-logs-runtime/lab-terminal.log 尾部（2026-11-29 回填）
 # 更新方式：node scripts/check-ci-summary.mjs --from-ci [run-id]
    尾部：root@h1:~# echo after-interrupt | after-interrupt | root@h1:~# exit | exit
 ✅ Tab \t 触发 bash 补全（`ech` → `echo `，随后整行照常执行）
