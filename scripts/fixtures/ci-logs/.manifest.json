@@ -3,6 +3,10 @@
 		"sha256": "4d7b624176e066639bb880f4389b0d847d8cf9a9aab67ac0a9fb06935b5dc522",
 		"source": "CI run 46190117715 步骤 \"Gateway contract checks\"（job: BFF contract / page UI）产物 check-logs-runtime/check-bff.log 尾部（2026-11-28 回填）"
 	},
+	"engines": {
+		"sha256": "069255f3c18ed4e8da7a69df8862599667dd01baf21b90b1fef1986200e848b8",
+		"source": "本地 `pnpm check:engines` 真实输出尾部（2026-11-29 重采）"
+	},
 	"governance": {
 		"sha256": "de6581afcc6b91f2721e0fd5c54dccba7704531d35eee4bd8ebdb951df49a5e0",
 		"source": "CI run 46190117715 步骤 \"Governance guard\"（job: lint / typecheck / governance）产物 check-logs-quality/governance.log 尾部（2026-11-28 回填）"
@@ -26,6 +30,10 @@
 	"lint": {
 		"sha256": "3ab5818b614ed330a9368d75cb9ee169d008bc35841aefb3628eadc125cffd52",
 		"source": "CI run 46190117715 步骤 \"Lint\"（job: lint / typecheck / governance）产物 check-logs-quality/lint.log 尾部（2026-11-28 回填）"
+	},
+	"simulation": {
+		"sha256": "1877d1c74c62b305e18229c23c1f4f6d630bce518414cd3949268e76036b1737",
+		"source": "本地 `LAB_SKIP_STARTUP_CLEANUP=1 python3 scripts/check-simulation-api.py` 真实输出尾部（2026-11-29 重采）"
 	},
 	"snmp": {
 		"sha256": "3adcf159e8e3c7c0fbe9a422feb6bd57c24292b259e51be87df786b85dbe2f2b",

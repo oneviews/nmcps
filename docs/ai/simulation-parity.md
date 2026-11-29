@@ -250,7 +250,7 @@
 | 项 | 位置 | 验收 |
 |---|---|---|
 | 引擎抽象 | `mininet_gui_backend/engines/{base,registry,dryrun,wired,wireless}.py`；`NODE_TYPES` 含 `ap`/`station`，为 M3 预留 | `pnpm check:engines` 7/7 |
-| 会话层 | `sessions.py` + `/api/simulation/**` 13 个操作（engines 1、sessions 6、nodes 3、links 3，9 条路径） | `pnpm check:simulation` 17/17（无 root） |
+| 会话层 | `sessions.py` + `/api/simulation/**` 13 个操作（engines 1、sessions 6、nodes 3、links 3，9 条路径） | `pnpm check:simulation` 21/21（无 root；M1.2 补的三条 PATCH 档位用例计入） |
 | 入口鉴权 | `auth.py`：`LAB_API_TOKEN` ⇒ HTTP 要 `x-lab-token`；WS 用 `HMAC-SHA256(token, path 与 ts 两行拼接)` 查询串（120 秒、绑定路径）；未设置时只信任回环 | `check:simulation` 401 用例 + `check:engines` 签名用例 |
 | BFF 远程化 | `runtimeConfig.mininet.token`、出站 `x-lab-token`（`mininet.ts`）、`GET /api/mininet/version` 握手、`signedLabWsPath()`（`labWsAuth.ts`） | `pnpm check:lab-bff` 157/157，其中 ①b 六条 |
 | 静态守卫 | `scripts/check-engines.mjs`：`import mininet` 只允许 `engines/` 与**冻结的 5 个 legacy 文件**（`api.py`/`export.py`/`schema.py`/`nodes.py`/`cli.py`），名单漂移即红 | 同上 |
@@ -282,7 +282,10 @@
 - ~~**前端未迁移**~~ → **M1.1 已收敛读路径、M1.2 已切更新路径**（见下）：页面拓扑只读 `GET /api/mininet/nodes` + `/links`，
   不再并发拉五张分表；拖动与详情保存改打会话 PATCH，1.x 更新端点命中数为 0（不做双写）。
 - **`ap` / `station`**：`NODE_TYPES` 已收，但 `wired` 建它们回 501；无线在 M3。
-- **`check:engines` / `check:simulation` 仍未进 `ci.yml`**（要同步 `ci-summary` 期望表与 ⑱/⑳ 断言）。
+- ~~**`check:engines` / `check:simulation` 仍未进 `ci.yml`**~~ → **已进 CI（2026-11-29）**：`check:engines` 零依赖，
+  挂在 quality job；`check:simulation` 单独一个 `simulation` job（apt 装 mininet、`python3 -m venv
+  --system-site-packages` 装后端依赖、`LAB_SKIP_STARTUP_CLEANUP=1`）。两者都有 `ci-expectations.sh` 的 key
+  与真实日志样本，见 §七 第 4 条。
 
 **M1.1 已落地（统一节点读路径，2026-11-25）**
 
@@ -397,8 +400,13 @@
    同时把会话路径登记进 BFF 白名单（含权限位、台账归属、审计），前端从 `/api/mininet/**` 迁过来。
    **进度（2026-11-24）**：统一节点 / 链路与白名单已落地（见 §五之二「M1 已落地」）；
    剩余 = 更新类操作（位置 / IP / 默认路由 / OpenFlow / 流表）与前端读路径切换，记为 M1.1。
-4. `check:engines` / `check:simulation` 进 CI：前者零依赖可直接进 quality job，
-   后者需要 mininet 与 uvicorn，挂在 lab 专用 job（与 `lab:check` 同环境）。
+4. ~~`check:engines` / `check:simulation` 进 CI~~ **已完成（2026-11-29）**：`check:engines` 零依赖，作为
+   `Engines self-check` 步骤挂在 quality job（与 `lab-api --source-only` 同一 job，日志入 `check-logs-quality`）；
+   `check:simulation` 单独一个 `Simulation API checks` job —— apt 装 mininet、`python3 -m venv
+   --system-site-packages .venv` 装 `services/mininet-api/requirements.txt`（隔离 venv 看不到 apt 装的
+   mininet）、`LAB_SKIP_STARTUP_CLEANUP=1` 跳过无 root 会卡住的 `mn -c`，日志入自己的 `check-logs-simulation`
+   产物。两者各有一条 `scripts/ci-expectations.sh` key（`engines` / `simulation`，都是 `N/N 项通过`）与真实
+   日志样本 `scripts/fixtures/ci-logs/{engines,simulation}.log`，⑱ 的 `--from-ci` 表同步到 12 条。
 5. **R8 已完成（2026-11-25）**：读路径走 `/nodes` + `/links`、能力位走 `GET /api/mininet/channel`、
    邻接由 `labAdjacencyOf()` 推导，链路动作走 `PATCH /links/{src}/{dst}/state`；`check:ui` 的 11.1 / 11.2
    已按新通道改写（假上游供 `status` 与链路状态端点）。第 4 条同样落地：`NMCPS-ARCH-002` §6 与

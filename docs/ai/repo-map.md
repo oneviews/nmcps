@@ -84,7 +84,8 @@ BFF 与上游**前缀同形**（`NMCPS-ADR-0022` D11）：同一串 `/api/minine
 - 仿真端仍部署在 `90` 单机，管理面经 `runtimeConfig.mininet.baseUrl` 远程访问；一宿主一实例。
 - M0 已落地：`services/mininet-api/mininet_gui_backend/engines/**`（`base`/`registry`/`dryrun`/`wired`/`wireless`）
   + `sessions.py`（`/api/simulation/**`）+ `auth.py`（`LAB_API_TOKEN` / WS 签名）；BFF 侧 `mininet.token`、
-  `GET /api/mininet/version` 握手。自检：`pnpm check:engines`（零依赖）、`pnpm check:simulation`（无 root，dryrun）。
+  `GET /api/mininet/version` 握手。自检：`pnpm check:engines`（零依赖）、`pnpm check:simulation`（无 root，dryrun）；
+  两者都已进 `ci.yml`（前者 quality job，后者独立 `simulation` job + `ci-expectations.sh` 的 key 与日志样本）。
 - M1 已落地：`wired` 引擎接管统一节点 / 链路 CRUD（适配 legacy `api.Host` 等模型与 `create_*`，不重写建网），
   BFF 白名单新增 12 条 `/api/mininet/sessions/**` → `/api/simulation/**`（权限位 + 台账 `session_id` 归属 + 审计）。
 - M1.2 已落地（`NMCPS-ADR-0029`，上游 + BFF + 页面）：`Engine.update_node` / `update_link` 两条统一 PATCH

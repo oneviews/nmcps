@@ -23,9 +23,11 @@
 #   lab-terminal → `6/6 项通过（真实 bash + PTY）`
 #   lab-api     → `源码守卫 4/4 组通过`（`--source-only`，无 Mininet 依赖）
 #   snmp        → `结果：41 通过 / 0 失败`（`check:snmp` 的小结；条数随用例增减变化，不写死）
+#   engines     → `N/N 项通过`（`check:engines` 的引擎分层断言；条数随用例增减变化，不写死）
+#   simulation  → `N/N 项通过`（`check:simulation` 起真后端跑 dryrun 会话；条数不写死）
 set -eu
 
-KEYS='lint typecheck i18n governance bff ui lab-bff lab-terminal lab-api snmp'
+KEYS='lint typecheck i18n governance bff ui lab-bff lab-terminal lab-api snmp engines simulation'
 
 # 表本体：case 分支即数据，新增步骤 = 加一个 key + 在 ci.yml 加一个调用点
 lookup() {
@@ -68,6 +70,16 @@ lookup() {
 			# SNMP 采集面自检（`NMCPS-ADR-0028`）：条数不写死（加用例不该改表），
 			# 但失败数必须是 0 —— 只匹配「结果：N 通过」时，`/ 3 失败` 的行照样命中。
 			printf '%s\n' '结果：[0-9]+ 通过 / 0 失败'
+			;;
+		engines)
+			# 引擎分层自检（`NMCPS-DESIGN-008` M0/M1）：与 bff / ui 同形的 `N/N 项通过`。
+			# 某条断言被跳过（例如 `find_spec` 探测抛错被吞）时不会打印全通过行，这里显形。
+			printf '%s\n' '[0-9]+/[0-9]+ 项通过'
+			;;
+		simulation)
+			# 真后端会话自检（`check:simulation`）：起 uvicorn 跑 dryrun 会话与 `applied` 三档。
+			# 后端没起来时脚本不会走到小结行 —— 缺这一行即判红，不许静默跳过。
+			printf '%s\n' '[0-9]+/[0-9]+ 项通过'
 			;;
 		*)
 			return 1

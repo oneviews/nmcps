@@ -1,0 +1,15 @@
+# key: simulation
+# source: 本地 `LAB_SKIP_STARTUP_CLEANUP=1 python3 scripts/check-simulation-api.py` 真实输出尾部（2026-11-29 重采）
+# 更新方式：node scripts/check-ci-summary.mjs --write-fixtures
+✅ PATCH 节点位置 → 200 {node, applied:true}（layout 档恒生效） — 200 applied=True node={'id': 'h1', 'type': 'host', 'name': 'h1', 'x': 120.0, 'y': 80.0, 'attributes': {}}
+✅ 停网 PATCH 节点属性 → applied:false（deferred 档排队，台账已写） — 200 applied=False
+✅ PATCH 不可变字段（type）→ 400 engine_invalid_request（不做静默忽略） — 400 engine_invalid_request: 'type' is immutable; rebuild the node instead
+✅ 停网 PATCH 链路属性 → applied:false 且投影带新 options — 200 applied=False
+✅ 会话状态：created + 2 节点 / 1 链路 — 200 state=created live={'engine': 'dryrun', 'started': False, 'node_count': 2, 'link_count': 1}
+✅ start → state=running + live.started=True — 200
+✅ stop → state=stopped + live.started=False — 200
+✅ 未知引擎 → 404 engine_not_found — 404 engine_not_found: engine=no-such-engine: unknown engine 'no-such-engine' (registered: dryrun, wired, wireless)
+✅ 删节点 → 200 — 200
+✅ 删会话 → 200 deleted — 200
+✅ 删后再读 → 404 session_not_found — 404
+21/21 项通过

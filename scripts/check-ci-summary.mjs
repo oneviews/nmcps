@@ -66,9 +66,13 @@
 //      一旦会 git commit / git push，就会改动被核对的对象。
 //
 // 重采样（两条路，都不需要手抄日志）：
-//   `--write-fixtures`   本地重跑 lint / typecheck / i18n / governance / lab-terminal / lab-api / snmp 七步，把真实输出尾部写回
-//                        样本并封存清单；某步 exit≠0 就跳过该 key（失败输出绝不当样本）。
-//   `--from-ci [run-id]` 从该次运行的产物（ci.yml 里 `tee` 落盘的那份）回填，覆盖全部十个 key，
+//   `--write-fixtures [key,key]`
+//                        本地重跑 lint / typecheck / i18n / governance / lab-terminal / lab-api /
+//                        snmp / engines / simulation 九步，把真实输出尾部写回样本并封存清单；
+//                        某步 exit≠0 就跳过该 key（失败输出绝不当样本）。带 key 列表时只重采这几份
+//                        （新增样本时别把其余样本的出处从 CI 改成「本地」）；simulation 要本机装好
+//                        mininet + uvicorn，engines 纯 Node。
+//   `--from-ci [run-id]` 从该次运行的产物（ci.yml 里 `tee` 落盘的那份）回填，覆盖全部十二个 key，
 //                        包含本地跑不了的 bff / ui / lab-bff（都要 `.output` 构建产物）；步骤名与 job 名取自这次的 `gh run view`。
 // 两条路都会在写回后立刻把正则回放一遍，措辞漂移当场就报；任一不过退出码 1。
 // `--seal --reason "…"` 是应急入口（只重封清单、不碰样本）：它能给任意字节盖章，所以正常流程里
@@ -182,6 +186,21 @@ const CI_ARTIFACTS = [
 		file: "snmp.log",
 		step: "SNMP agent self-check",
 		tail: 10
+	},
+	{
+		key: "engines",
+		artifact: "check-logs-quality",
+		file: "engines.log",
+		step: "Engines self-check",
+		tail: 10
+	},
+	{
+		key: "simulation",
+		artifact: "check-logs-simulation",
+		file: "simulation.log",
+		step: "Simulation session checks",
+		tail: 12,
+		keep: /✅|❌|项通过/
 	}
 ];
 
@@ -239,7 +258,7 @@ function seal(rows = snapshotManifest()) {
 // `--seal --reason "…"`：只重封清单、不跑任何命令 —— 应急入口，样本正常不该由人来写。
 // 没给理由就拒绝封存（盘上清单保持原样、⑯ 继续红），给了就把理由整理成现成的 commit message。
 if (process.argv.includes("--seal")) {
-	console.log("⚠️  --seal 是应急入口：正常重采请用 --write-fixtures（本地七步）或 --from-ci [run-id]（全部十份）。");
+	console.log("⚠️  --seal 是应急入口：正常重采请用 --write-fixtures（本地九步）或 --from-ci [run-id]（全部十二份）。");
 	console.log("    它能给任何字节盖章，也就能把篡改合法化，所以这次封存必须留下理由（--reason），");
 	console.log(`    理由是写给人看的：它被排成 commit message 草稿，不进清单结构（清单仍只有 ${fixtureKeysOnDisk().length} 条 key）。`);
 	const argv = process.argv.slice(2);
@@ -287,11 +306,34 @@ if (process.argv.includes("--write-fixtures")) {
 		// 零第三方依赖的源码守卫（与 CI 的 `lab-api` 步骤同一条命令）
 		{ key: "lab-api", cmd: "python3 scripts/check-mininet-api.py --source-only", tail: 8 },
 		// SNMP 采集面（与 CI 的 `snmp` 步骤同一条命令；真子进程用例要几秒，无 root）
-		{ key: "snmp", cmd: "python3 scripts/check-snmp.py", tail: 10 }
+		{ key: "snmp", cmd: "python3 scripts/check-snmp.py", tail: 10 },
+		// 引擎分层（纯 Node，与 CI 的 `engines` 步骤同一条命令）
+		{ key: "engines", cmd: "pnpm check:engines", tail: 10 },
+		// 真后端会话（与 CI 的 `simulation` 步骤同一条命令）：要本机装好 mininet + uvicorn，
+		// `LAB_SKIP_STARTUP_CLEANUP=1` 与非 root 环境一致（否则 `mn -c` 会卡住启动）。
+		{
+			key: "simulation",
+			cmd: "LAB_SKIP_STARTUP_CLEANUP=1 python3 scripts/check-simulation-api.py",
+			tail: 12,
+			keep: /✅|❌|项通过/
+		}
 	];
+	// 可选 key 过滤：`--write-fixtures engines,simulation` 只重采这几份，别为了两份新样本
+	// 把 lint / typecheck / governance 一并重跑（那会把它们的出处从 CI 改成「本地」）。
+	const at = process.argv.indexOf("--write-fixtures");
+	const onlyArg = process.argv[at + 1];
+	const only = onlyArg && !onlyArg.startsWith("--") ? onlyArg.split(",").map((k) => k.trim()).filter(Boolean) : null;
+	const unknown = (only ?? []).filter((k) => !jobs.some((j) => j.key === k));
+	if (unknown.length) {
+		console.log(`❌ 未知 key：${unknown.join(", ")}（可用：${jobs.map((j) => j.key).join(" / ")}）`);
+		process.exit(2);
+	}
+	const selected = only ? jobs.filter((j) => only.includes(j.key)) : jobs;
+	if (only)
+		console.log(`只重采 ${selected.map((j) => j.key).join(" / ")}（其余样本不动）`);
 	// 先跑完、再统一落盘：check:governance 会跑本脚本读样本，跑到一半改样本会让它假红
 	const collected = [];
-	for (const { key, cmd, tail, keep, keepBanner } of jobs) {
+	for (const { key, cmd, tail, keep, keepBanner } of selected) {
 		const r = spawnSync("sh", ["-c", cmd], { cwd: ROOT, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
 		collected.push({ key, cmd, status: r.status, body: pickTail(`${r.stdout ?? ""}${r.stderr ?? ""}`, { tail, keep, keepBanner }) });
 	}

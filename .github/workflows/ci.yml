@@ -107,6 +107,17 @@ jobs:
           sh scripts/ci-summary.sh "snmp agent self-check" ci-logs/snmp.log --expect "$(sh scripts/ci-expectations.sh snmp)" || status=1
           exit $status
 
+      # 引擎分层自检（`NMCPS-DESIGN-008` M0/M1）：`import mininet` / `mn_wifi` 只许出现在
+      # `engines/` 与冻结的 legacy 名单里、`NodeSpec` / 注册表 / 会话签名函数对。纯 Node、
+      # 不装 python 依赖、不需要 mininet 与 root —— 真起后端的 `check:simulation` 在 `simulation` job。
+      - name: Engines self-check
+        run: |
+          set +e
+          pnpm check:engines 2>&1 | tee ci-logs/engines.log
+          status=${PIPESTATUS[0]}
+          sh scripts/ci-summary.sh "engines self-check" ci-logs/engines.log --expect "$(sh scripts/ci-expectations.sh engines)" || status=1
+          exit $status
+
       # 产物同时是回归样本的来源：`node scripts/check-ci-summary.mjs --from-ci <run-id>`
       # 直接下载这里的日志回填 scripts/fixtures/ci-logs/*.log（bff / ui 只能这样取，别再手抄）。
       - name: Upload quality check logs
@@ -121,6 +132,51 @@ jobs:
             ci-logs/governance.log
             ci-logs/lab-api.log
             ci-logs/snmp.log
+            ci-logs/engines.log
+          if-no-files-found: ignore
+
+  # 会话 / 引擎的**真后端**自检：`services/mininet-api` 的 `api.py` 顶层 `import mininet`，
+  # 所以这个 job 要装系统 Mininet + 后端依赖；dryrun 引擎不碰内核、不需要 root（`--source-only`
+  # 的 `lab-api` 步骤只读源码，证明不了路由与 `applied` 真的跑得起来）。
+  # 三个容易踩空的点：
+  #   1. `LAB_SKIP_STARTUP_CLEANUP=1`：启动时的 `mn -c` 在无 root 下会反复 pkill 失败并卡住启动；
+  #   2. venv 必须 `--system-site-packages`：Mininet 由 apt 装进 `/usr/lib/python3/dist-packages`，
+  #      隔离 venv 里 import 不到它；
+  #   3. 这条步骤自己打印 `N/N 项通过`，缺了（后端没起来 / 断言被跳过）由 `--expect` 判红。
+  simulation:
+    name: Simulation API checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Prepare log directory
+        run: mkdir -p ci-logs
+
+      - name: Install Mininet and backend dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends mininet python3-venv
+          python3 -m venv --system-site-packages .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install -r services/mininet-api/requirements.txt
+
+      - name: Simulation session checks
+        env:
+          LAB_SKIP_STARTUP_CLEANUP: "1"
+        run: |
+          set +e
+          .venv/bin/python scripts/check-simulation-api.py 2>&1 | tee ci-logs/simulation.log
+          status=${PIPESTATUS[0]}
+          sh scripts/ci-summary.sh "simulation session checks" ci-logs/simulation.log --expect "$(sh scripts/ci-expectations.sh simulation)" || status=1
+          exit $status
+
+      - name: Upload simulation check logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: check-logs-simulation
+          path: ci-logs/simulation.log
           if-no-files-found: ignore
 
   runtime:

@@ -1,0 +1,11 @@
+# key: engines
+# source: 本地 `pnpm check:engines` 真实输出尾部（2026-11-29 重采）
+# 更新方式：node scripts/check-ci-summary.mjs --write-fixtures
+✅ 引擎层文件齐全（base / registry / dryrun / wired / wireless + sessions / auth） — 8 个
+✅ `import mininet` 只在 engines/ 与冻结的 legacy 名单里 — 新增=无 已迁走但名单未更新=无
+✅ wireless.py 顶层不 import mn_wifi（只用 find_spec 探测） — 顶层 import 会让无无线依赖的机器起不来后端
+✅ api.py 启动时登记引擎 + 建会话表 + 挂入口鉴权 — 缺一行就等于会话层只是死代码
+✅ api.py 暴露 /api/simulation/** 会话端点 — 端点缺失时 BFF 无从接入
+✅ dryrun 会话链路（会话 / 节点 / 链路 / 起停 / 删除 / 更新） + 签名校验 — 无 root、无 fastapi、无 mininet
+✅ wired 统一节点 / 链路适配（桩 api：映射 / 错误归一 / 台账计数） — 无 root、无 mininet、无 fastapi
+7/7 项通过
