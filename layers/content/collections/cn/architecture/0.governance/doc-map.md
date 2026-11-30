@@ -15,7 +15,7 @@ authority: normative
 scope:
   - gov.doc-index
 status: baseline
-version: 0.67.0
+version: 0.68.0
 owner: "NMCPS Team"
 reviewBy: "2027-03-31"
 dependsOn:
@@ -127,6 +127,7 @@ tags:
 | NMCPS-ADR-0027 | 引擎面定位与不复刻清单 | 5 | informative | rec.adr.0027 | baseline | records/adr/adr-0027.md |
 | NMCPS-ADR-0028 | SNMP 采集面的最小形态（M2 首增量） | 5 | informative | rec.adr.0028 | baseline | records/adr/adr-0028.md |
 | NMCPS-ADR-0029 | 会话通道的更新类语义（M1.2 冻结） | 5 | informative | rec.adr.0029 | baseline | records/adr/adr-0029.md |
+| NMCPS-ADR-0030 | 无线与频谱面的最小形态（M3 首增量冻结） | 5 | informative | rec.adr.0030 | baseline | records/adr/adr-0030.md |
 | NMCPS-REC-001 | 上游 auth 缺陷清单 | 5 | informative | rec.defects.auth | superseded | records/defects/auth-upstream-defects.md |
 | NMCPS-REC-002 | 上游 account 缺陷清单 | 5 | informative | rec.defects.account | superseded | records/defects/account-upstream-defects.md |
 | NMCPS-REC-003 | 上游 policy 缺陷清单 | 5 | informative | rec.defects.policy | superseded | records/defects/policy-upstream-defects.md |
@@ -272,3 +273,4 @@ tags:
 | 2026-11-30 | 0.66.0 | **`ci-doctor.sh nightly` 的到期体检不再把健康运行报成假红：日志缺步骤名时退回全文匹配，㉓ 随之钉住这一条**。`gh run view --log` 的日志归档缺步骤元数据时，整份日志的步骤列都是 `UNKNOWN STEP`（2026-11-23 的定时运行 `#45166946240` 实测：步骤 success、真打了 `DRILL_TOKEN 到期时间 2027-02-03 …（还剩 71 天）`，但按步骤名 `Warn early when DRILL_TOKEN` grep 一条不剩），于是「体检没报」与「报了但没读到」分不开，一次健康的周检报出 ❌。现在取不到就退回全文匹配（同样剔掉 ANSI / 回显源码行，只认那几句固定文案；正则由 `[^\r]*` 改为 `[^[:cntrl:]]*` 以停在 CR），并打一行「（日志里步骤名不可用，按全文匹配）」说明走的是哪条路。实测：`nightly 45166946240` → 打出到期日与「还剩 71 天」，唯一的 ❌ 是真实挂着未关的 issue #2；`nightly 41988836469`（步骤名可用）→ 不走回退、输出与改动前一致。㉓ 加第八项（`cmd_nightly()` 里必须有两处 `grep -aoE` 且提到 `UNKNOWN STEP` —— 数条数而不是找「全文匹配」四个字：只留注释也能满足那版判据，负例测试实测抓到后据此收紧），wiring 标题、quickstart 中英的「到期体检 / nightly 入口」说明与 `.clinerules` 的 ㉓ 描述同步；`pnpm check:ci-summary` 仍 23/23。 |
 | 2026-11-30 | 0.67.0 | **定时演练的失败 issue 自己收口，并把「日志步骤列不可信」写进排障口径**。① `.github/workflows/drill-nightly.yml` 新增 `if: success()` 的收口步骤：本轮 `drill --keys all --yes`（含回滚）绿了，就给同标题里**开着的** issue 留一条「是哪次运行回到绿」的评论，再 `gh issue close --reason completed`；失败那一轮仍走原来的「开 / 追加评论」，两半在对应用例里被 ㉑ 一起钉住。此前只开不关：issue #2 从 2026-11-16 那次失败一直挂到 11-30，`ci-doctor.sh nightly` 每周都报「还挂着未关的失败 issue」，久了只会让人对这条审计麻木。② ㉑ 加第八条 —— `if: success()` 与 `gh issue close` 必须在同一段里（用 `[\s\S]{0,2000}?` 把两半连起来判，避免「条件挂在别的步骤上、要关的那步其实无门禁」），wiring 标题与 `.clinerules/02-coding-conventions.md` 的 ㉑ 描述同步。③ `docs/ai/repo-map.md` 新增「CI 排障口径」：`gh run view --log` 的步骤列可能整列是 `UNKNOWN STEP`（2026-11-23 `#45166946240` 与 2026-11-30 `main@59afad4` 两次实测，不是老归档才有），所以结论只看 `--json jobs` 或结论键，取日志正文时按步骤名取不到要退回全文匹配并说明走了哪条路；演练 issue 是「失败开 / 绿了关」一对。 |
 
+| 2026-11-30 | 0.68.0 | 登记记录层：`NMCPS-ADR-0030`「无线与频谱面的最小形态（M3 首增量冻结）」（`rec.adr.0030`，Tier 5，informative）。**D1–D8 冻结 M3 首增量**：无线是独立引擎（`ap` / `station` 只在 `engine: "wireless"` 的会话里可建，`wired` 继续 501、不回落不改语义）；`unified_nodes()` 从 `engines/wired.py` 提到引擎无关的 `engines/projection.py`，三个引擎共用一份投影，无线差异只在 `attributes.radio`；射频读写挂会话节点路径（`GET` / `PATCH /sessions/{id}/nodes/{node_id}/radio`）并沿用 `NMCPS-ADR-0029` 的 `live` 档（未运行回 409 `engine_conflict`），响应带 `applied`；频谱页只要一次清单读（`GET /sessions/{id}/wireless-nodes`，含 `radios: { total, used, free }`），不让页面按节点循环打 N 次；冲突检测是纯函数（`layers/scenario/shared/utils/labSpectrum.ts`，只算同频段信道重叠，跨频段不算），一键消解由页面串行逐条 PATCH、不开批量端点；实验室频谱是右栏一个标签页（`lab:read` 且台账里有无线节点才出现），与生产 `/spectrum/*` 七页及其数据源不混用；能力位沿用 `lab:read` / `lab:operate`，不新增 `lab:radio` / `lab:spectrum`；hwsim radio 按会话申请与释放、一宿主一个无线会话，容量数字落地前在 `90` 实测而不在文档里先编；`mn_wifi` 仍只在无线引擎内 `find_spec` 探测、顶层不 import。链路射频（参考侧 `PATCH /network/links/{id}/radio`）与频谱历史 / 瀑布图明确不做，随 M3.2 再议。同步：`NMCPS-DESIGN-008` → 0.1.4（§七 M3 行改「进行中（形态已冻结）」、§三 `wireless` 行改写）、`shared/constants/docIds.ts` 与中英 doc-map 登记行。 |

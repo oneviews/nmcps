@@ -14,7 +14,7 @@ authority: normative
 scope:
   - domain.simulation
 status: baseline
-version: 0.1.3
+version: 0.1.4
 owner: "NMCPS Team"
 reviewBy: "2027-03-31"
 dependsOn:
@@ -23,7 +23,7 @@ dependsOn:
   - NMCPS-ARCH-001
   - NMCPS-DESIGN-006
 createdAt: "2026-11-25"
-updatedAt: "2026-11-29"
+updatedAt: "2026-11-30"
 icon: "carbon:network-4"
 tags:
   - "领域基准"
@@ -70,7 +70,7 @@ tags:
 | 引擎 | 职责 | 现状 |
 | :--- | :--- | :--- |
 | `wired` | 有线：起停 + 统一节点 / 链路 CRUD | 已接管（M1） |
-| `wireless` | 无线：`ap` / `station` | 建节点回 501，M3 落地 |
+| `wireless` | 无线：`ap` / `station` | 形态已由 `NMCPS-ADR-0030` 冻结（M3 首增量），代码未落：建节点仍回 501 |
 | `dryrun` | 无 root 的假引擎，供 CI 跑通整条会话链路 | 保留，是语义回归的唯一无特权手段 |
 
 - 建网实现不在引擎里重写：`TCLink` / OVS 端口 / `switch_fail_mode()` 仍由 legacy 建网函数提供，引擎只做**模型映射与错误归一**（`engine_invalid_request` / `engine_resource_not_found` / `engine_conflict` / `engine_unavailable`）。
@@ -136,7 +136,7 @@ tags:
 | M1 | 统一节点 / 链路 CRUD、会话路径进白名单、台账 `session_id` 归属、统一读路径 | 自检计数与真机回归（起停、改带宽、真 iperf） | 已闭环（含 M1.1 统一读路径） |
 | M1.2 | 更新类进会话通道（节点位置 / 属性、链路属性） | `NMCPS-ADR-0029` 的 D1–D7：`dryrun` 走通「建 → 改 → 读回投影」，`applied` 随运行态变化；真机改 IP / 改带宽回读一致 | 已闭环（2026-11-28）：两条会话 PATCH 与 `applied` 已落地，页面完成切换，`check:ui` 11.13b 钉 1.x 更新端点命中 0 |
 | M2 | SNMP 面（拓扑投影、开通凭据） | 外部 `snmpwalk` 取到一致 OID | 已闭环（P0）：采集侧 + 凭据侧（`NMCPS-ADR-0028` §6，`lab:snmp` 的开通 / 轮换 / 吊销），真 `snmpwalk` 由 `check:lab-real` 11.16 守；`snmp/tools` / `onboard/live` / `onboard/export` 三条 P1 未做 |
-| M3 | 无线 + 频谱（hwsim / `hostapd` / radio 读写） | 改信道 → 回读一致 → 冲突消失（需 root） | 未开工（`ap` / `station` 建节点仍回 501） |
+| M3 | 无线 + 频谱（hwsim / `hostapd` / radio 读写） | 改信道 → 回读一致 → 冲突消失（需 root） | 进行中（2026-11-30）：形态已由 `NMCPS-ADR-0030` 冻结（独立 `wireless` 引擎、节点级射频读写走 `live` 档、`wireless-nodes` 一次清单读、频谱只算同频段信道重叠），代码未落，`ap` / `station` 建节点仍回 501 |
 | M4 | 传输（链路 tc、链路动作、弱网） | tc 类 `rate` 与请求值一致（需 root） | 部分：`PUT /links` 改带宽与链路动作（`PATCH /links/{src_id}/{dst_id}/state` 的 `up` / `down` / `toggle`）已通并真机验过；独立 `links/{id}/tc` 与弱网（`weaknet/*`）未做 |
 | M5 | 编排（场景配置、预演、建网进度） | 导入 → 预演 → 建网 → 进度可见 | 未开工 |
 
@@ -161,3 +161,4 @@ tags:
 | 2026-11-26 | 0.1.1 | §七阶段表增加「现状」列：标注 M0 / M1 已闭环、M2 采集侧已闭环（`NMCPS-ADR-0028`）而凭据侧 `snmp/onboard` 未开工（前置 `lab:snmp`）、M3 未开工、M4 仅链路改带宽已通、M5 未开工。 |
 | 2026-11-27 | 0.1.2 | §四「更新」行改写为已冻结：更新类语义由 `NMCPS-ADR-0029`（M1.2）定案，只经两条会话 PATCH、请求体是统一模型的部分更新，`Engine` 协议随之新增 `update_node` / `update_link`；§五通道表补「会话更新」行（`lab:operate`）；§七新增 M1.2 阶段行（语义已冻结、未落地）；§八「不做双写」补上切换顺序。 |
 | 2026-11-29 | 0.1.3 | §七按已落地的代码刷新现状列：M1.2 标为已闭环（两条会话 PATCH + `applied`，页面切换完成、1.x 更新端点命中 0）、M2 凭据侧随 `NMCPS-ADR-0028` §6 收口（`lab:snmp` 开通 / 轮换 / 吊销，真 `snmpwalk` 由 `check:lab-real` 11.16 守）、M4 补上链路动作（`PATCH /links/{src_id}/{dst_id}/state`）仍缺独立 `links/{id}/tc` 与弱网；§四「更新」与 §八「不做双写」同步改为已切换口径（链路通断不再算「留在 1.x」）。 |
+| 2026-11-30 | 0.1.4 | §七 M3 行改为「进行中（形态已冻结）」：无线与频谱的首增量由 `NMCPS-ADR-0030` 冻结（独立 `wireless` 引擎、节点级 `radio` 读写挂会话节点路径且走 `live` 档、`wireless-nodes` 一次清单读、频谱只算同频段信道重叠、`lab:read` / `lab:operate` 不加新位），代码未落；§三 `wireless` 行的「M3 落地」同步改为「形态已冻结、代码未落」。 |

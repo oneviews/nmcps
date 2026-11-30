@@ -13,7 +13,7 @@ authority: normative
 scope:
   - domain.simulation
 status: baseline
-version: 0.1.3
+version: 0.1.4
 owner: "NMCPS Team"
 reviewBy: "2027-03-31"
 dependsOn:
@@ -22,7 +22,7 @@ dependsOn:
   - NMCPS-ARCH-001
   - NMCPS-DESIGN-006
 createdAt: "2026-11-25"
-updatedAt: "2026-11-29"
+updatedAt: "2026-11-30"
 icon: "carbon:network-4"
 tags:
   - "Domain"
@@ -69,7 +69,7 @@ Engines are registered by name (`engines/registry.py`) with **no fallback**: an 
 | Engine | Responsibility | Status |
 | :--- | :--- | :--- |
 | `wired` | Wired: start/stop plus unified node / link CRUD | Landed (M1) |
-| `wireless` | Wireless: `ap` / `station` | Node creation answers 501 until M3 |
+| `wireless` | Wireless: `ap` / `station` | Shape frozen by `NMCPS-ADR-0030` (M3 first increment), code not landed: node creation still answers 501 |
 | `dryrun` | Root-free fake engine that drives the whole session chain in CI | Kept; the only unprivileged way to regression-test semantics |
 
 - Network building is not rewritten inside engines: `TCLink` / OVS ports / `switch_fail_mode()` still come from the legacy builders, and engines only do **model mapping and error normalisation** (`engine_invalid_request` / `engine_resource_not_found` / `engine_conflict` / `engine_unavailable`).
@@ -135,7 +135,7 @@ Adding or removing nodes / links, flows, `pingall` / `iperf` do **not** touch th
 | M1 | Unified node / link CRUD, session paths in the whitelist, ledger `session_id` ownership, unified read path | Self-check counts plus a real-host regression (start/stop, bandwidth edit, real iperf) | Closed (including the M1.1 unified read path) |
 | M1.2 | Updates enter the session channel (node position / attributes, link options) | `NMCPS-ADR-0029` D1–D7: `dryrun` walks "create → update → read the projection back", `applied` follows the runtime state; a real host reads back the changed IP / bandwidth | Closed (2026-11-28): both session PATCHes and `applied` landed, the page switched over, and `check:ui` 11.13b pins the 1.x update endpoints at zero hits |
 | M2 | SNMP surface (topology projection, onboarding credentials) | An external `snmpwalk` returns matching OIDs | Closed (P0): collection side plus the credential side (`NMCPS-ADR-0028` §6 — onboard / rotate / revoke under `lab:snmp`), with the real `snmpwalk` guarded by `check:lab-real` 11.16; the three P1 items `snmp/tools` / `onboard/live` / `onboard/export` remain open |
-| M3 | Wireless + spectrum (hwsim / `hostapd` / radio read-write) | Change a channel → read back the same value → the conflict disappears (requires root) | Not started (`ap` / `station` creation still answers 501) |
+| M3 | Wireless + spectrum (hwsim / `hostapd` / radio read-write) | Change a channel → read back the same value → the conflict disappears (requires root) | In progress (2026-11-30): the shape is frozen by `NMCPS-ADR-0030` (a separate `wireless` engine, node-level radio read-write on the `live` tier, a single `wireless-nodes` listing read, spectrum limited to same-band channel overlap); code not landed, `ap` / `station` creation still answers 501 |
 | M4 | Transmission (link tc, link actions, weak network) | The htb class `rate` equals the requested value (requires root) | Partial: bandwidth edits through `PUT /links` and link actions (`up` / `down` / `toggle` through `PATCH /links/{src_id}/{dst_id}/state`) work and were verified on a real host; the standalone `links/{id}/tc` and weak-network shaping (`weaknet/*`) are not done |
 | M5 | Orchestration (scenario configs, preview, build progress) | Import → preview → build → visible progress | Not started |
 
@@ -160,3 +160,4 @@ Dependency order: M0 → M1 → (M2 ∥ M3) → M4 → M5. M3 must not precede M
 | 2026-11-26 | 0.1.1 | §7 gains a "Status" column: M0 / M1 closed, M2 collection side closed (`NMCPS-ADR-0028`) while the credential side `snmp/onboard` has not started (needs `lab:snmp`), M3 not started, M4 limited to working bandwidth edits, M5 not started. |
 | 2026-11-27 | 0.1.2 | §4 "Updates" now records the frozen semantics from `NMCPS-ADR-0029` (M1.2): two session PATCHes whose body is a partial update of the unified model, and the `Engine` protocol gains `update_node` / `update_link`; §5 gains a "Session updates" row (`lab:operate`); §7 gains an M1.2 phase row (semantics frozen, not implemented); §8 "No double-writing" states the upstream → BFF → page switch order. |
 | 2026-11-29 | 0.1.3 | §7 Status refreshed against the landed code: M1.2 closed (both session PATCHes plus `applied`, page switched, 1.x update endpoints at zero hits), M2 credential side closed with `NMCPS-ADR-0028` §6 (onboard / rotate / revoke under `lab:snmp`, real `snmpwalk` guarded by `check:lab-real` 11.16), M4 gains link actions (`PATCH /links/{src_id}/{dst_id}/state`) while the standalone `links/{id}/tc` and weak-network shaping remain open. §4 "Updates" and §8 "No double-writing" now describe the switched-over state. |
+| 2026-11-30 | 0.1.4 | §7 M3 now reads "in progress (shape frozen)": the wireless and spectrum first increment is frozen by `NMCPS-ADR-0030` (a separate `wireless` engine, node-level `radio` read-write on the session node path joining the `live` tier, one `wireless-nodes` listing read, spectrum limited to same-band channel overlap, no new capability bits beyond `lab:read` / `lab:operate`), with no code landed; §3's `wireless` row changes "until M3" into "shape frozen, code not landed". |

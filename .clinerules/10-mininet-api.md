@@ -23,7 +23,9 @@ paths:
   `list_links` / `add_link` / `remove_link`）：统一 `NodeSpec{type,...}` ↔ legacy `api.Host` 等模型 +
   `create_*` handler，错误按 `status_code` 归一成引擎错误（`engine_invalid_request` /
   `engine_resource_not_found` / `engine_conflict` / `engine_unavailable`）。建网实现不改写：
-  `TCLink` / OVS 端口 / `switch_fail_mode()` 仍只在 `api.py` 里。`ap` / `station` 建节点回 501（M3）。
+  `TCLink` / OVS 端口 / `switch_fail_mode()` 仍只在 `api.py` 里。`ap` / `station` 建节点回 501（M3；形态已由
+  `NMCPS-ADR-0030` 冻结 —— 独立 `wireless` 引擎、节点级 `radio` 读写走 `live` 档、`wireless-nodes` 一次清单读、
+  频谱只算同频段信道重叠、不新增能力位、`mn_wifi` 只在无线引擎内 `find_spec` 探测；写无线代码前先读它）。
   更新类操作（位置 / IP / 默认路由 / OpenFlow / 流表 / 统计）仍是 1.x，`Engine` 协议没有 `update_node`。
 - BFF 会话通道：`/api/mininet/sessions/**`（14 条）→ `/api/simulation/**`，与 1.x 共用 `handleWrite()`
   （审计先行、同网络在途写 409、成功后清单 / `state` 收敛）。归属靠台账 `session_id`：

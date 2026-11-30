@@ -228,7 +228,7 @@
 | **M0 骨架** | 引擎注册表（`registry` + `base` + `dryrun`）、会话层、BFF 远程化（token + `/api/version` 握手）、`engines/{wired,wireless}` 分层与静态守卫 | `pnpm contracts:gen` + `pnpm check:lab-bff`（远端 baseUrl 用例）；**无 root 的 `dryrun` 引擎能让 CI 跑通全链路** |
 | **M1 有线全量** | §2.1 与 §2.2 的 P0（统一 node、runtime-inventory、metrics 基础、connectivity 矩阵；LLDP 已撤销，见 §五之三） | `check:lab-real`（90 真机）+ 前端拓扑/场景页端到端 |
 | **M2 SNMP 面** | `snmp/topology` + MIB 投影（按 7 类分批）、`snmp/onboard`（单份 v2c 凭据：开通 / 轮换 / 吊销 + `apply_credentials()` 重启） | 外部 `snmpwalk` 取到一致 OID；开通后用它采到、吊销后回落部署默认串；`check:lab-bff` ⑰ + `check:snmp` 凭据块 |
-| **M3 无线 + 频谱** | hwsim + `hostapd` + `radio` 读写 + `wireless-nodes`；频谱页（冲突检测纯函数 + 一键消解） | 改信道 → 回读一致 → 冲突消失；`check:lab-real` 增加无线用例（root） |
+| **M3 无线 + 频谱** | hwsim + `hostapd` + `radio` 读写 + `wireless-nodes`；频谱页（冲突检测纯函数 + 一键消解） | 改信道 → 回读一致 → 冲突消失；`check:lab-real` 增加无线用例（root）。形态已由 `NMCPS-ADR-0030` 冻结，代码未落 |
 | **M4 传输** | `links/{id}/tc`、链路动作、弱网（P1） | tc 类 `rate` 与请求值一致（需 root 断言） |
 | **M5 编排** | `configs/*`、`runtime/preview`、`build-plan`、`boot-progress` | 场景导入 → 预演 → 建网 → 进度可见 |
 
@@ -281,7 +281,9 @@
   三档 + `applied` 布尔（`NMCPS-ADR-0029`）。流表、统计、链路通断仍留在 1.x（D7），页面切换是最后一步。
 - ~~**前端未迁移**~~ → **M1.1 已收敛读路径、M1.2 已切更新路径**（见下）：页面拓扑只读 `GET /api/mininet/nodes` + `/links`，
   不再并发拉五张分表；拖动与详情保存改打会话 PATCH，1.x 更新端点命中数为 0（不做双写）。
-- **`ap` / `station`**：`NODE_TYPES` 已收，但 `wired` 建它们回 501；无线在 M3。
+- **`ap` / `station`**：`NODE_TYPES` 已收，但 `wired` 建它们回 501；无线在 M3，形态已由 `NMCPS-ADR-0030`
+  （`layers/content/collections/cn/records/adr/adr-0030.md`）冻结（独立 `wireless` 引擎、节点级射频读写走 `live` 档、
+  `wireless-nodes` 一次清单读、频谱只算同频段信道重叠），代码未落。
 - ~~**`check:engines` / `check:simulation` 仍未进 `ci.yml`**~~ → **已进 CI（2026-11-29）**：`check:engines` 零依赖，
   挂在 quality job；`check:simulation` 单独一个 `simulation` job（apt 装 mininet、`python3 -m venv
   --system-site-packages` 装后端依赖、`LAB_SKIP_STARTUP_CLEANUP=1`）。两者都有 `ci-expectations.sh` 的 key
