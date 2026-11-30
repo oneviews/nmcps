@@ -9,3 +9,4 @@
 ✅ dryrun 会话链路（会话 / 节点 / 链路 / 起停 / 删除 / 更新） + 签名校验 — 无 root、无 fastapi、无 mininet
 ✅ wired 统一节点 / 链路适配（桩 api：映射 / 错误归一 / 台账计数） — 无 root、无 mininet、无 fastapi
 7/7 项通过
+# drill: 注入漂移 2026-11-30T12:48:23Z（随后自动回滚）

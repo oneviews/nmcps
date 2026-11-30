@@ -11,3 +11,4 @@
 ✅ 凭据文件损坏：状态里看得见 credential_error，采集回落部署默认串（不静默） — error=snmp_credentials_unwritable community=deploy-community-1
 ✅ 凭据目录默认落在服务根的 .data/snmp 下（不放仓库根 / tmp） — SERVICE_ROOT=/home/runner/work/nmcps/nmcps/services/mininet-api
 结果：41 通过 / 0 失败
+# drill: 注入漂移 2026-11-30T12:48:23Z（随后自动回滚）
