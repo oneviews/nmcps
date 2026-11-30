@@ -62,8 +62,10 @@
 //   ㉓ `sh scripts/ci-doctor.sh nightly [run-id]`：登记在 usage 与 dispatch 里；只认 `--event schedule`
 //      触发（手工 workflow_dispatch 绿了说明不了定时链路还在跑）；还没有 schedule 运行时报 ⏳ 并 exit 1
 //      （「没数据」不许当「通过」）；用 `^{tree}` 对比证明回滚后净变更为零（只看 commit message 会漏掉
-//      「回滚提交夹带了别的改动」）；残留 marker 扫描用 `git ls-tree -r`；且它必须只读——核对工具
-//      一旦会 git commit / git push，就会改动被核对的对象。
+//      「回滚提交夹带了别的改动」）；残留 marker 扫描用 `git ls-tree -r`；到期体检取不到步骤名时必须
+//      退回全文匹配（日志归档缺步骤元数据时整份日志是 `UNKNOWN STEP`，只按步骤名 grep 会把健康的定时
+//      运行报成「没找到体检输出」）；且它必须只读——核对工具一旦会 git commit / git push，就会改动被
+//      核对的对象。
 //
 // 重采样（两条路，都不需要手抄日志）：
 //   `--write-fixtures [key,key]`
@@ -863,11 +865,14 @@ wiring(
 );
 
 // ㉓ 定时演练的「核对」入口：`sh scripts/ci-doctor.sh nightly` 把「下周一之后人工核对」从五个手敲的
-// gh 调用变成一句命令。钉七件事——登记在 usage 与 dispatch 里；只认 `--event schedule`（手工
+// gh 调用变成一句命令。钉八件事——登记在 usage 与 dispatch 里；只认 `--event schedule`（手工
 // workflow_dispatch 绿了说明不了定时链路还在跑）；还没有 schedule 运行时报 ⏳ 并 exit 1（「没数据」
 // 不许当「通过」，同 `--expect` 的原则）；用 `^{tree}` 对比证明回滚后净变更为零（只看 commit message
 // 会漏掉「回滚提交里夹带了别的改动」）；残留 marker 扫描用 `ls-tree -r`（少 `-r` 只吐目录名，
-// 「没有残留漂移」会变成假话）；只读——它自己不能 git commit / git push，否则核对工具会改动被核对的对象。
+// 「没有残留漂移」会变成假话）；到期体检在步骤名不可用时退回全文匹配（`gh run view --log` 的日志归档
+// 缺步骤元数据时整份日志的步骤列是 `UNKNOWN STEP` —— 2026-11-23 的 `#45166946240` 实测，只按步骤名
+// grep 会把一次健康的定时运行报成「没找到体检输出」）；只读——它自己不能 git commit / git push，
+// 否则核对工具会改动被核对的对象。
 const auditAt = doctorSrc.indexOf("cmd_nightly()");
 // 结束边界取 drill 那一节的标题注释，不是 `cmd_drill()`：`drill_cleanup()` 定义在 cmd_drill 之前，
 // 按 `cmd_drill()` 切会把「git commit / git push」那些行算进 nightly 的只读检查里
@@ -910,12 +915,18 @@ const auditMiss = [
 	/ls-tree -r/.test(auditBody)
 		? ""
 		: "残留 marker 扫描没用 `git ls-tree -r`：少 `-r` 时只吐目录名，循环扫不到 .log，「没有残留漂移」是假话",
+	// 日志归档缺步骤元数据时 `gh run view --log` 的步骤列整份都是 `UNKNOWN STEP`，只按步骤名 grep
+	// 会一条不剩：一次真打过「还剩 71 天」的健康定时运行会被报成「没找到体检输出」＝假红。
+	// 数 `grep -aoE` 的条数而不是找「全文匹配」四个字——那条路只剩注释、只剩 echo 都算没实现
+	(auditBody.match(/grep -aoE/g) ?? []).length >= 2 && /UNKNOWN STEP/.test(auditBody)
+		? ""
+		: "到期体检只有一条按步骤名取日志的路：步骤列变成 `UNKNOWN STEP` 时取不到，健康的定时运行会被报成「没找到体检输出」",
 	/\bgit\s+(?:push|commit|add)\b/.test(auditBody)
 		? "nightly 会往仓库写东西：核对工具不许改动被核对的对象（它必须是只读的）"
 		: ""
 ].filter(Boolean);
 wiring(
-	`${DOCTOR} 的 nightly 核对入口（登记 / 只认 schedule / 没数据不假绿 / ⏳ 时自查定时是否被停用 / ^{tree} 证净变更为零 / ls-tree -r / 只读）`,
+	`${DOCTOR} 的 nightly 核对入口（登记 / 只认 schedule / 没数据不假绿 / ⏳ 时自查定时是否被停用 / ^{tree} 证净变更为零 / ls-tree -r / 步骤名缺失时退回全文取体检输出 / 只读）`,
 	auditMiss.length === 0,
 	auditMiss.join("\n")
 );

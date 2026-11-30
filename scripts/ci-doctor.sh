@@ -262,6 +262,19 @@ cmd_nightly() {
 		| grep -av -e "$(printf '\033')" -e '\^\[\[' \
 		| grep -aoE 'DRILL_TOKEN (到期时间|没有到期时间|距离到期还有|还有|已失效|已过期)[^\r]*|无法体检 DRILL_TOKEN[^\r]*|解析不了 DRILL_TOKEN[^\r]*' \
 		| sed 's/[[:space:]]*$//' | sort -u || true)
+	# 步骤列也不可靠：日志归档缺步骤元数据时整份日志的步骤列都是 `UNKNOWN STEP`（2026-11-23 的
+	# 定时运行 #45166946240 实测：步骤 success 且真打了「还剩 71 天」，但按步骤名 grep 一条不剩），
+	# 于是「体检没报」与「报了但没读到」分不开，健康的定时运行会被报成问题。取不到就退回全文匹配
+	# （同样剔掉回显源码行，只认那几句固定文案），并在输出里标明这次走的是哪条路。
+	if [ -z "$preflight" ]; then
+		preflight=$(gh run view "$run_id" --log 2>/dev/null \
+			| grep -av -e "$(printf '\033')" -e '\^\[' \
+			| grep -aoE 'DRILL_TOKEN (到期时间|没有到期时间|距离到期还有|还有|已失效|已过期)[^[:cntrl:]]*|无法体检 DRILL_TOKEN[^[:cntrl:]]*|解析不了 DRILL_TOKEN[^[:cntrl:]]*' \
+			| sed 's/[[:space:]]*$//' | sort -u || true)
+		if [ -n "$preflight" ]; then
+			echo "   （日志里步骤名不可用，按全文匹配）"
+		fi
+	fi
 	if [ -n "$preflight" ]; then
 		printf '%s\n' "$preflight" | sed 's/^/  /'
 	else
