@@ -49,7 +49,8 @@
 //      重跑）、跑的是 `drill --keys all --yes`（一次漂满全部样本，⑯ 的「共 N 行明细」折行路径才被
 //      覆盖）、用 PAT（`secrets.DRILL_TOKEN`）而不是 `GITHUB_TOKEN` 推（后者推的提交不会再触发
 //      ci.yml，演练只能假绿）、有 `concurrency`（两次演练同时抢 main 的 HEAD）、有「只剥
-//      `# drill: 注入漂移` marker 行」的残留兜底、失败时开 issue（否则红了没人知道）。
+//      `# drill: 注入漂移` marker 行」的残留兜底、失败时开 issue（否则红了没人知道）、绿回来时
+//      把那条失败 issue 关掉（否则它永远挂着，`nightly` 每周都报「还挂着未关的失败 issue」）。
 //
 // 一个到期预警断言（PAT 到期那天别让人以为是代码坏了）：
 //   ㉒ `drill-nightly.yml` 里 `DRILL_TOKEN` 的有效期体检：读 GitHub 回的
@@ -802,20 +803,26 @@ let nightlySrc = "";
 try {
 	nightlySrc = readFileSync(join(ROOT, NIGHTLY), "utf8");
 } catch {}
+// 判据只认代码行：注释里也会出现 `if: success()` / `gh issue close` 这些字样 —— 实测把门禁改成
+// `if: always()`、只留注释里那句引用时，按原文匹配的断言照样绿（连注释一起剥掉才算真的钉住）
+const nightlyCode = nightlySrc.split("\n").filter((line) => !/^\s*#/.test(line)).join("\n");
 const nightlyMiss = [
-	/cron:\s*['"]?[0-9*/, -]+['"]?/.test(nightlySrc) ? "" : "没有 cron 调度：定时演练根本没被排上",
-	/workflow_dispatch/.test(nightlySrc) ? "" : "没有 workflow_dispatch：出问题只能等下周才能手动重跑",
-	/drill --keys all --yes/.test(nightlySrc) ? "" : "不是 `drill --keys all --yes`：一次漂不满全部样本，⑯ 的「共 N 行明细」折行路径覆盖不到",
-	/GH_TOKEN:\s*\$\{\{\s*secrets\.DRILL_TOKEN\s*\}\}/.test(nightlySrc) ? "" : "演练没用 PAT（secrets.DRILL_TOKEN）：GITHUB_TOKEN 推的提交不会触发 ci.yml，演练只能假绿",
-	/^concurrency:/m.test(nightlySrc) ? "" : "没有 concurrency：两次演练会同时往 main 推提交，抢 HEAD",
-	/sed -i [^\n]*\^# drill: 注入漂移/.test(nightlySrc) && /ls-tree -r/.test(nightlySrc)
+	/cron:\s*['"]?[0-9*/, -]+['"]?/.test(nightlyCode) ? "" : "没有 cron 调度：定时演练根本没被排上",
+	/workflow_dispatch/.test(nightlyCode) ? "" : "没有 workflow_dispatch：出问题只能等下周才能手动重跑",
+	/drill --keys all --yes/.test(nightlyCode) ? "" : "不是 `drill --keys all --yes`：一次漂不满全部样本，⑯ 的「共 N 行明细」折行路径覆盖不到",
+	/GH_TOKEN:\s*\$\{\{\s*secrets\.DRILL_TOKEN\s*\}\}/.test(nightlyCode) ? "" : "演练没用 PAT（secrets.DRILL_TOKEN）：GITHUB_TOKEN 推的提交不会触发 ci.yml，演练只能假绿",
+	/^concurrency:/m.test(nightlyCode) ? "" : "没有 concurrency：两次演练会同时往 main 推提交，抢 HEAD",
+	/sed -i [^\n]*\^# drill: 注入漂移/.test(nightlyCode) && /ls-tree -r/.test(nightlyCode)
 		? ""
 		: "没有残留漂移兜底：runner 在演练中途退出会把漂移留在 main 上（兜底要 `git ls-tree -r` 展开全部 .log，只剥 `# drill: 注入漂移` marker 行；少 `-r` 时只会吐出目录名，循环扫不到文件，「没有残留漂移」变成假话）",
-	/gh issue create/.test(nightlySrc) && /if: failure\(\)/.test(nightlySrc) ? "" : "失败时不开 issue：定时检查红了没人知道",
-	/git push -[a-z-]*f\b|--force/.test(nightlySrc) ? "出现 force push：兜底回滚也要走一次正常提交" : ""
+	/if: failure\(\)[\s\S]{0,2000}?gh issue create/.test(nightlyCode) ? "" : "失败时不开 issue：定时检查红了没人知道（开 issue 的那一步必须是 `if: failure()`）",
+	/if: success\(\)[\s\S]{0,2000}?gh issue close/.test(nightlyCode)
+		? ""
+		: "绿了不关旧的失败 issue：失败那一轮开的 issue 会一直挂着，`ci-doctor.sh nightly` 每周都报「还挂着未关的失败 issue」，久了就没人当真了（关 issue 的那一步必须是 `if: success()`）",
+	/git push -[a-z-]*f\b|--force/.test(nightlyCode) ? "出现 force push：兜底回滚也要走一次正常提交" : ""
 ].filter(Boolean);
 wiring(
-	`${NIGHTLY} 的接线（cron / 手动可重跑 / --keys all / 用 PAT 推 / concurrency / 残留漂移兜底 / 失败开 issue）`,
+	`${NIGHTLY} 的接线（cron / 手动可重跑 / --keys all / 用 PAT 推 / concurrency / 残留漂移兜底 / 失败开 issue / 绿了关旧 issue）`,
 	nightlyMiss.length === 0,
 	nightlyMiss.join("\n")
 );

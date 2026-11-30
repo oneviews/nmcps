@@ -55,6 +55,13 @@ BFF 与上游**前缀同形**（`NMCPS-ADR-0022` D11）：同一串 `/api/minine
 | `pnpm typecheck` | vue-tsc |
 | `pnpm check:governance` | 文档 / 规则 / CI 治理守卫 |
 
+## CI 排障口径
+
+- **`gh run view --log` 的步骤列不可信**：日志归档缺步骤元数据时，每行中间那一列（步骤名）整份都是 `UNKNOWN STEP` —— 2026-11-23 的定时运行 `#45166946240` 与 2026-11-30 的 `main@59afad4` 运行都实测如此，不是「老归档才有」的毛病。按步骤名 grep 会一条不剩，于是「真没输出」与「取不到」分不开，脚本据此报错就是假红。取值要么改用 `--json jobs`（步骤名 / job 名 / 结论在 JSON 里可靠），要么在按步骤名取不到时退回全文匹配，并**打出这次走的是哪条路**（`scripts/ci-doctor.sh` 的到期体检即此写法）。
+- **结论判读只看 `--json jobs` 或结论键**：前者给作业与步骤结论，后者由 `sh scripts/ci-summary.sh <key>` 的 `--expect` 决定 —— `ci.yml` 每个调用点都必须带 `--expect`（建议 `|| status=1`，已红的分支可 `|| true`），否则「跑了但没打结论」也算绿。
+- **演练 issue 是一对**：`drill-nightly.yml` 失败时开 / 追加 issue，绿回来时用 `if: success()` 的步骤关掉它 —— 只开不关会让 `sh scripts/ci-doctor.sh nightly` 每周都报「还挂着未关的失败 issue」，久了没人当真。
+
+
 ## 改动影响矩阵
 
 | 改动 | 必须同步 |

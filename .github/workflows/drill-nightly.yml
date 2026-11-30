@@ -203,3 +203,26 @@ jobs:
           else
             gh issue create --title "$title" --body-file "$body"
           fi
+
+      # 失败开的 issue 不能永远挂着：链路连着几周绿了、issue 还开着，`sh scripts/ci-doctor.sh nightly`
+      # 会把「还挂着未关的失败 issue」算成一处真问题（❌），人也就不再抬头看它了。
+      # 只在**这一轮** success 时关（`if: success()`），失败那轮仍走上一步的「开 / 追加评论」；
+      # 关之前留一条评论写清是哪次运行、跑的是什么，免得「关掉」看起来像把失败抹掉了。
+      - name: Close the stale failure issue once the drill is green again
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title='drill-nightly 失败：真红注解链路需要人工看一眼'
+          nums=$(gh issue list --state open --search "$title in:title" --json number --jq '.[].number')
+          if [ -z "$nums" ]; then
+            echo '本轮绿，且没有挂着的失败 issue'
+            exit 0
+          fi
+          for n in $nums; do
+            gh issue comment "$n" --body "本轮定时演练已回到绿：$RUN_URL（每周一 03:00 UTC 的 `drill --keys all --yes` 演练 + 回滚两轮都通过）。失败已被后续绿运行覆盖，自动关闭。"
+            gh issue close "$n" --reason completed
+            echo "已关闭 issue #$n（本轮演练成功）"
+          done

@@ -37,7 +37,7 @@ pnpm typecheck        # 类型检查
 pnpm lint             # ESLint（含 i18n 键序）
 pnpm check:doc-system # 文档体系守卫（七组断言：唯一性 / 完整性 / 引用闭合 / 无环 / 层级合法 / 老化告警 / 中英对齐）
 pnpm check:doc-system:selftest # 守卫自测：在临时副本上制造四种漂移，断言守卫必须变红（防断言被改哑）
-pnpm check:ci-summary # 步骤摘要自测：二十三项断言，钉住 ci-summary.sh 的 --expect 语义、ci.yml 十三个调用点的接线（正则唯一来源 scripts/ci-expectations.sh），回放真实日志样本 scripts/fixtures/ci-logs/（含 sha256 清单与产物回填的出处核对），任何一条断言变红时都打出 `::error` 注解（Checks 页直接写明哪条红了），`scripts/ci-doctor.sh drill` 的接线（usage / dispatch / trap 回滚 / `--yes` / 只推 main / `--keys` 批量），`.github/workflows/drill-nightly.yml` 的定时演练接线（cron / 用 PAT 推 / concurrency / 残留漂移兜底 / 失败开 issue）与其 `DRILL_TOKEN` 到期体检，以及 `scripts/ci-doctor.sh nightly` 那个只读核对入口（只认 schedule / 没数据不假绿 / `^{tree}` 证净变更为零 / 日志缺步骤名时退回全文取体检输出 / 不许写仓库）
+pnpm check:ci-summary # 步骤摘要自测：二十三项断言，钉住 ci-summary.sh 的 --expect 语义、ci.yml 十三个调用点的接线（正则唯一来源 scripts/ci-expectations.sh），回放真实日志样本 scripts/fixtures/ci-logs/（含 sha256 清单与产物回填的出处核对），任何一条断言变红时都打出 `::error` 注解（Checks 页直接写明哪条红了），`scripts/ci-doctor.sh drill` 的接线（usage / dispatch / trap 回滚 / `--yes` / 只推 main / `--keys` 批量），`.github/workflows/drill-nightly.yml` 的定时演练接线（cron / 用 PAT 推 / concurrency / 残留漂移兜底 / 失败开 issue / 绿了关旧 issue）与其 `DRILL_TOKEN` 到期体检，以及 `scripts/ci-doctor.sh nightly` 那个只读核对入口（只认 schedule / 没数据不假绿 / `^{tree}` 证净变更为零 / 日志缺步骤名时退回全文取体检输出 / 不许写仓库）
 pnpm check:i18n       # 文案自查（十组断言：键集合对齐 / en 无中文 / 值形状 / 占位符一致 / 系统管理页引用闭合 / 全站 t() 引用闭合 / 模板无硬编码中文）
 pnpm build:server     # 先构建 BFF 产物，check:bff 消费 .output/server
 pnpm check:bff        # BFF 网关契约（白名单 / 动词 / 路径穿越 / CORS / 信封 / 就绪探针 / SSE，依据 NMCPS-ADR-0007、NMCPS-ADR-0010）
