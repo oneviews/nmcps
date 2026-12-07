@@ -9,4 +9,3 @@
 ✅ ⑰ 吊销 → 200 revoked=true，出站 DELETE /api/mininet/snmp/credentials（无请求体） — 200 DELETE /api/mininet/snmp/credentials body=
 ✅ ⑰ 吊销后再轮换 → 404 原样透传（snmp_credentials_missing，不伪装成 400 / 500） — 404 snmp credentials missing
 173/173 项通过
-# drill: 注入漂移 2026-12-07T12:31:31Z（随后自动回滚）
